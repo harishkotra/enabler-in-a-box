@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Enabler-in-a-Box · Interactive Demo</title>
+<style>
+  :root {
+    /* Solid, layered surfaces — no gradients anywhere */
+    --bg: #0e1117;
+    --surface: #161b25;
+    --surface-2: #1d2430;
+    --surface-3: #242c3a;
+    --separator: rgba(255, 255, 255, 0.10);
+    --separator-strong: rgba(255, 255, 255, 0.18);
+    --text: #f5f7fa;
+    --text-2: #aeb8c8;
+    --text-3: #7d889b;
+    --accent: #0a84ff;          /* iOS system blue */
+    --accent-2: #30d158;        /* iOS system green */
+    --warn: #ff9f0a;            /* iOS system orange */
+    --danger: #ff453a;          /* iOS system red */
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 100%/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Translucent chrome: a floating functional layer, content does not scroll under here
+     (single screen), but the material still conveys hierarchy. */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    padding: 22px 32px 20px;
+    background: rgba(14, 17, 23, 0.72);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--separator);
+    /* bright top edge = light catching the material */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between;
+  }
+  /* Display type: negative tracking, tight leading, optical sizing */
+  .brand h1 { margin: 0; font-size: 22px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 650; }
+  /* Small text: near-zero / slightly positive tracking for legibility */
+  .brand p { margin: 5px 0 0; color: var(--text-2); font-size: 13px; letter-spacing: 0.005em; }
+  .badge {
+    font-size: 12px; font-family: var(--mono); letter-spacing: 0;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(48, 209, 88, 0.14); color: var(--accent-2);
+    border: 1px solid rgba(48, 209, 88, 0.32);
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--separator);
+    border-radius: 14px; padding: 22px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.18);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 17px; line-height: 1.2; letter-spacing: -0.01em; font-weight: 650; }
+  .card .sub { color: var(--text-2); font-size: 13px; letter-spacing: 0.005em; margin-bottom: 18px; }
+  label {
+    display: block; font-size: 11px; color: var(--text-2); margin: 14px 0 6px;
+    text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+  }
+  input, select {
+    width: 100%; padding: 11px 12px; border-radius: 9px;
+    background: var(--bg); color: var(--text); border: 1px solid var(--separator-strong);
+    font: inherit; font-size: 14px; letter-spacing: 0; outline: none;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10,132,255,.25); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  /* Feedback on pointer-down, not on release. Transform + opacity only. */
+  button {
+    width: 100%; margin-top: 18px; padding: 12px 14px; border: none; border-radius: 9px;
+    background: var(--accent); color: #fff;
+    font: inherit; font-size: 14px; font-weight: 600; letter-spacing: 0;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out, background-color 140ms ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button:hover { background: #0070e0; }
+  button:active { transform: scale(0.97); opacity: 0.9; transition-duration: 60ms; }
+  button.ghost {
+    background: var(--surface-2); border: 1px solid var(--separator-strong);
+    color: var(--text); margin-top: 10px;
+  }
+  button.ghost:hover { background: var(--surface-3); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .steps { margin-top: 8px; }
+  .step {
+    display: flex; align-items: center; gap: 12px; padding: 10px 0;
+    border-bottom: 1px solid var(--separator); font-size: 14px; letter-spacing: 0;
+  }
+  .step:last-child { border-bottom: none; }
+  .dot {
+    width: 22px; height: 22px; border-radius: 50%; flex: 0 0 auto;
+    background: var(--surface-2); border: 1px solid var(--separator-strong);
+    display: grid; place-items: center; font-size: 11px; font-family: var(--mono); color: var(--text-3);
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  }
+  .step.done .dot { background: rgba(48,209,88,.16); border-color: var(--accent-2); color: var(--accent-2); }
+  .step.active .dot { background: rgba(10,132,255,.18); border-color: var(--accent); color: var(--accent); }
+  .step .label { flex: 1; }
+  .step .tag { font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+  pre {
+    background: var(--bg); border: 1px solid var(--separator); border-radius: 10px;
+    padding: 14px; font-family: var(--mono); font-size: 12px; line-height: 1.55; color: #c7dbff;
+    overflow: auto; max-height: 320px; margin: 0; white-space: pre-wrap; word-break: break-word;
+  }
+  .resp-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; }
+  .status { font-family: var(--mono); font-size: 12px; }
+  .status.ok { color: var(--accent-2); } .status.err { color: var(--danger); }
+  .hint { font-size: 12px; color: var(--text-3); margin-top: 10px; }
+  .api-bar {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--separator);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 22px;
+  }
+  .api-bar label { margin: 0; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; }
+  .api-bar input { width: 260px; }
+  .api-bar .badge { white-space: nowrap; }
+  .flow-note { font-size: 13px; color: var(--text-2); margin: 0 0 18px; letter-spacing: 0.005em; }
+  code.inline { font-family: var(--mono); background: var(--surface-2); padding: 2px 6px; border-radius: 5px; font-size: 12px; }
+
+  /* Accessibility: gentler, non-vestibular equivalents; frosted/solid materials;
+     defined contrasting borders. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+    button:active { transform: none; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    header { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+  @media (prefers-contrast: more) {
+    :root {
+      --bg: #000; --surface: #0a0a0a; --surface-2: #141414; --surface-3: #1e1e1e;
+      --separator: rgba(255,255,255,.35); --separator-strong: rgba(255,255,255,.6);
+      --text-2: #d0d0d0; --text-3: #b0b0b0;
+    }
+    .card, .api-bar, pre, header { border-color: var(--separator-strong); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Enabler-in-a-Box <span class="badge">LIVE DEMO</span></h1>
+    <p>Card-step SDK + hosted card form for TAP enablers — VGS · Basis Theory · Turnkey</p>
+  </div>
+  <div class="badge" id="healthBadge">checking API…</div>
+</header>
+
+<div class="wrap">
+  <div class="api-bar">
+    <label for="baseUrl">API base URL</label>
+    <input id="baseUrl" value="http://127.0.0.1:3100" />
+    <span class="hint">Start the server with <code class="inline">PORT=3100 npm run dev</code></span>
+  </div>
+
+  <p class="flow-note">Click through the flow to see real HTTP calls. Every response below comes from the running API — nothing is mocked.</p>
+
+  <div class="grid">
+    <!-- LEFT: interactive flow -->
+    <div class="card">
+      <h2>1 · Card step</h2>
+      <div class="sub">Create a hosted card-step session and simulate card entry.</div>
+
+      <label>Enabler</label>
+      <select id="enabler">
+        <option value="vgs">VGS — Hosted fields (SAQ A)</option>
+        <option value="basis-theory">Basis Theory — Elements (SAQ A)</option>
+        <option value="turnkey">Turnkey — Embedded wallet (SAQ A-EP)</option>
+      </select>
+
+      <label>Card number</label>
+      <input id="card" value="4111 1111 1111 1111" />
+      <div class="row">
+        <div><label>Expiry</label><input id="exp" value="12/30" /></div>
+        <div><label>CVC</label><input id="cvc" value="123" /></div>
+      </div>
+
+      <button id="btnSession">Create card-step session</button>
+      <button id="btnEnter" class="ghost" disabled>Enter card → verify</button>
+
+      <div class="steps" id="steps">
+        <div class="step" data-step="session"><div class="dot">1</div><div class="label">Session created</div><div class="tag">POST /card-step/sessions</div></div>
+        <div class="step" data-step="card"><div class="dot">2</div><div class="label">Card entered</div><div class="tag">PUT /card-step/sessions/:id</div></div>
+        <div class="step" data-step="trid"><div class="dot">3</div><div class="label">TRID registered</div><div class="tag">POST /trids</div></div>
+        <div class="step" data-step="enroll"><div class="dot">4</div><div class="label">Agent enrolled</div><div class="tag">POST /enrollments</div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: live response -->
+    <div class="card">
+      <div class="resp-head">
+        <div>
+          <h2>Live API response</h2>
+          <div class="sub" style="margin:0" id="lastEndpoint">No request yet</div>
+        </div>
+        <span class="status" id="status"></span>
+      </div>
+      <pre id="output">// Click "Create card-step session" to begin…</pre>
+      <div class="hint">Tip: open your browser DevTools → Network to see the raw requests.</div>
+      <button id="btnFullFlow" class="ghost">▶ Run full flow automatically</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <h2>2 · Explore the API</h2>
+    <div class="sub">Hit any endpoint directly with the base URL above.</div>
+    <div class="row">
+      <button id="btnEnablers">GET /enablers</button>
+      <button id="btnSandbox">GET /sandbox</button>
+      <button id="btnTrids">GET /trids</button>
+      <button id="btnEnrollments">GET /enrollments</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id)
+  const base = () => $('baseUrl').value.replace(/\/$/, '')
+  let sessionId = null
+
+  function markStep(name, state) {
+    const el = document.querySelector('[data-step="' + name + '"]')
+    if (el) { el.classList.remove('active', 'done'); if (state) el.classList.add(state) }
+  }
+  function setResp(endpoint, status, data, isErr) {
+    $('lastEndpoint').textContent = endpoint
+    const s = $('status')
+    s.textContent = status
+    s.className = 'status ' + (isErr ? 'err' : 'ok')
+    $('output').textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2)
+  }
+  async function call(method, path, body, endpointLabel) {
+    try {
+      const res = await fetch(base() + path, {
+        method,
+        headers: body ? { 'Content-Type': 'application/json' } : {},
+        body: body ? JSON.stringify(body) : undefined,
+      })
+      const text = await res.text()
+      let data
+      try { data = JSON.parse(text) } catch { data = text }
+      setResp(endpointLabel || method + ' ' + path, res.status + ' ' + res.statusText, data, !res.ok)
+      return { ok: res.ok, data }
+    } catch (e) {
+      setResp(endpointLabel || method + ' ' + path, 'NETWORK ERROR', String(e), true)
+      return { ok: false, data: null }
+    }
+  }
+  async function checkHealth() {
+    const r = await call('GET', '/health', null, 'GET /health')
+    $('healthBadge').textContent = r.ok ? '● API healthy · v' + (r.data && r.data.version) : '● API unreachable'
+  }
+
+  async function createSession() {
+    markStep('session', 'active')
+    const digits = $('card').value.replace(/\s/g, '')
+    const r = await call('POST', '/card-step/sessions', { enablerType: $('enabler').value }, 'POST /card-step/sessions')
+    if (r.ok && r.data.session) {
+      sessionId = r.data.session.id
+      markStep('session', 'done')
+      $('btnEnter').disabled = false
+    } else markStep('session', null)
+    return r
+  }
+
+  async function enterCard() {
+    if (!sessionId) return
+    markStep('card', 'active')
+    const digits = $('card').value.replace(/\s/g, '')
+    const r = await call('PUT', '/card-step/sessions/' + sessionId, {
+      status: 'card_entered', cardLast4: digits.slice(-4),
+    }, 'PUT /card-step/sessions/:id')
+    if (r.ok) markStep('card', 'done')
+    else markStep('card', null)
+    return r
+  }
+
+  async function registerTrid() {
+    markStep('trid', 'active')
+    const r = await call('POST', '/trids', {
+      enablerType: $('enabler').value, companyName: 'Demo Marketplace Inc.',
+    }, 'POST /trids')
+    if (r.ok) markStep('trid', 'done')
+    else markStep('trid', null)
+    return r
+  }
+
+  async function enrollAgent() {
+    markStep('enroll', 'active')
+    const r = await call('POST', '/enrollments', {
+      trid: '40010092347', agentName: 'Demo Shopping Agent',
+    }, 'POST /enrollments')
+    if (r.ok) markStep('enroll', 'done')
+    else markStep('enroll', null)
+    return r
+  }
+
+  async function fullFlow() {
+    await createSession()
+    await new Promise(r => setTimeout(r, 250))
+    await enterCard()
+    await new Promise(r => setTimeout(r, 250))
+    await registerTrid()
+    await new Promise(r => setTimeout(r, 250))
+    await enrollAgent()
+  }
+
+  $('btnSession').onclick = createSession
+  $('btnEnter').onclick = enterCard
+  $('btnFullFlow').onclick = fullFlow
+  $('btnEnablers').onclick = () => call('GET', '/enablers')
+  $('btnSandbox').onclick = () => call('GET', '/sandbox')
+  $('btnTrids').onclick = () => call('GET', '/trids')
+  $('btnEnrollments').onclick = () => call('GET', '/enrollments')
+  $('baseUrl').onchange = checkHealth
+  checkHealth()
+</script>
+</body>
+</html>
