@@ -2,6 +2,13 @@
 
 A card-step SDK + hosted card form for TAP enablers (VGS, Basis Theory, Turnkey). Includes TRID registration, agent enrollment, and sandbox mode with test cards, plus a **live interactive demo UI** so you can see the whole flow in a browser.
 
+
+
+https://github.com/user-attachments/assets/fb8c3436-8a3f-4228-97c3-a3f9a69fcc6c
+
+<img width="2912" height="2426" alt="screencapture-127-0-0-1-3000-demo-2026-12-02-23_24_21" src="https://github.com/user-attachments/assets/b568210f-5675-406a-9c63-c99221079e2e" />
+
+
 The problem it solves: Visa CLI's "Build with an enabler" docs are conceptual. Partners still have to read VGS, Basis Theory, and Turnkey docs separately, and there is no hosted card-step UI or reference SDK to copy. Enabler-in-a-Box is a small, runnable reference implementation that makes "run your own card step" concrete — with a browser demo, a JSON API, and clean TypeScript service layer you can fork.
 
 > **Status:** MVP / reference implementation. State is in-memory (no database required). Not production-ready — see [Roadmap](#roadmap--ideas-for-contributors) for what a real deployment would need.
